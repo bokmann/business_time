@@ -52,10 +52,8 @@ class Date
   end
 
   def fiscal_year_yday
-    offset_days = 0
-    1.upto(fiscal_month_offset - 1) { |m| offset_days += ::Time.days_in_month(m, year) }
-    shifted_year_day = yday - offset_days
-    shifted_year_day += 365 if shifted_year_day <= 0
-    shifted_year_day
+    fiscal_year_start_year = month >= fiscal_month_offset ? year : year - 1
+    fiscal_year_start = Date.new(fiscal_year_start_year, fiscal_month_offset, 1)
+    (to_date - fiscal_year_start).to_i + 1
   end
 end
