@@ -82,6 +82,12 @@ describe "date extensions" do
     assert_equal   1, Date.parse("Oct 1, 2017").fiscal_year_yday
     assert_equal  92, Date.parse("Dec 31, 2017").fiscal_year_yday
 
+    # Fiscal year 2024 runs Oct 1, 2023 -> Sep 30, 2024 and includes the
+    # Feb 29, 2024 leap day, so it is 366 days long. Dates in Jan-Sep must
+    # count the extra day rather than assuming a 365-day year.
+    assert_equal  93, Date.parse("Jan 1, 2024").fiscal_year_yday
+    assert_equal 366, Date.parse("Sep 30, 2024").fiscal_year_yday
+
     BusinessTime::Config.fiscal_month_offset = 7 # Australia
     assert_equal 365, Date.parse("Jun 30, 2017").fiscal_year_yday
     assert_equal   1, Date.parse("Jul 1, 2017").fiscal_year_yday
