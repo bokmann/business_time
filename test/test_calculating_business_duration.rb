@@ -60,6 +60,21 @@ describe "calculating business duration" do
     assert_equal 3, monday.business_time_until(tuesday)
   end
 
+  it "preserves whole seconds across midnight when the milliseconds match" do
+    BusinessTime::Config.work_hours = { mon: ["00:00", "00:00"], tue: ["00:00", "00:00"] }
+    monday = Time.utc(2017, 10, 16, 23, 59, 58, 3_000)
+    tuesday = Time.utc(2017, 10, 17, 0, 0, 0, 3_000)
+
+    [
+      [monday, tuesday],
+      [monday.to_datetime, tuesday.to_datetime],
+      [monday.in_time_zone("UTC"), tuesday.in_time_zone("UTC")]
+    ].each do |from, to|
+      assert_equal 2, from.business_time_until(to)
+      assert_equal(-2, to.business_time_until(from))
+    end
+  end
+
   it "properly calculate business time with respect to work_hours" do
     friday = Time.parse("December 24, 2010 15:00")
     monday = Time.parse("December 27, 2010 11:00")

@@ -159,9 +159,9 @@ module BusinessTime
         elapsed_seconds(time_a, time_b)
       else
         end_of_workday = Time.end_of_workday(time_a)
-        first_day = elapsed_seconds(time_a, end_of_workday)
-        first_day += 1 if end_of_workday.to_s =~ /23:59:59/
+        end_of_workday += 1.second if end_of_workday.to_s =~ /23:59:59/
 
+        first_day       = elapsed_seconds(time_a, end_of_workday)
         days_in_between = ((time_a.to_date + 1)..(time_b.to_date - 1)).sum{ |day| Time::work_hours_total(day) }
         last_day        = elapsed_seconds(Time.beginning_of_workday(time_b), time_b)
 
