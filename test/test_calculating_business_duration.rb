@@ -32,6 +32,34 @@ describe "calculating business duration" do
     assert_equal 4, monday.business_days_until(friday, inclusive=true, holidays: [tuesday_holiday])
   end
 
+  it "counts the same business hours for Time and DateTime across a holiday" do
+    BusinessTime::Config.beginning_of_workday = "09:00"
+    BusinessTime::Config.end_of_workday = "18:00"
+    BusinessTime::Config.holidays << Date.new(2017, 10, 18)
+    monday = Time.new(2017, 10, 16, 0, 0, 0, "+03:00")
+    friday = Time.new(2017, 10, 20, 0, 0, 0, "+03:00")
+
+    assert_equal 27.hours, monday.business_time_until(friday)
+    assert_equal 27.hours, monday.to_datetime.business_time_until(friday.to_datetime)
+  end
+
+  it "counts partial DateTime workdays in seconds in either direction" do
+    monday = DateTime.new(2017, 10, 16, 15, 30)
+    tuesday = DateTime.new(2017, 10, 17, 10, 15)
+
+    assert_equal 30.minutes, monday.business_time_until(DateTime.new(2017, 10, 16, 16))
+    assert_equal 165.minutes, monday.business_time_until(tuesday)
+    assert_equal(-165.minutes, tuesday.business_time_until(monday))
+  end
+
+  it "includes the final second of a DateTime workday ending at midnight" do
+    BusinessTime::Config.work_hours = { mon: ["00:00", "00:00"], tue: ["00:00", "00:00"] }
+    monday = DateTime.new(2017, 10, 16, 23, 59, 58)
+    tuesday = DateTime.new(2017, 10, 17, 0, 0, 1)
+
+    assert_equal 3, monday.business_time_until(tuesday)
+  end
+
   it "properly calculate business time with respect to work_hours" do
     friday = Time.parse("December 24, 2010 15:00")
     monday = Time.parse("December 27, 2010 11:00")

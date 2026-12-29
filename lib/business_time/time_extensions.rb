@@ -156,14 +156,14 @@ module BusinessTime
       time_b = Time::roll_forward(time_b, options)
 
       if time_a.to_date == time_b.to_date
-        time_b - time_a
+        elapsed_seconds(time_a, time_b)
       else
         end_of_workday = Time.end_of_workday(time_a)
-        end_of_workday += 1 if end_of_workday.to_s =~ /23:59:59/
+        first_day = elapsed_seconds(time_a, end_of_workday)
+        first_day += 1 if end_of_workday.to_s =~ /23:59:59/
 
-        first_day       = end_of_workday - time_a
         days_in_between = ((time_a.to_date + 1)..(time_b.to_date - 1)).sum{ |day| Time::work_hours_total(day) }
-        last_day        = time_b - Time.beginning_of_workday(time_b)
+        last_day        = elapsed_seconds(Time.beginning_of_workday(time_b), time_b)
 
         first_day + days_in_between + last_day
       end * direction
@@ -182,6 +182,13 @@ module BusinessTime
     end
 
     private
+
+    def elapsed_seconds(from, to)
+      return to - from unless from.is_a?(DateTime) || to.is_a?(DateTime)
+
+      # DateTime subtraction returns a fraction of a day.
+      ((to.to_datetime - from.to_datetime) * 86_400).to_f
+    end
 
     def consecutive_days
       days = []
